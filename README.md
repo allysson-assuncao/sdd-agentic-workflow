@@ -27,6 +27,7 @@ The global rule in [`rules/AGENTS.md`](./rules/AGENTS.md) automatically adapts t
 |-------|-------------|
 | `tech-research` | Profiles local stack constraints via `tech-profiler`, researches market standards and reference architectures via `search_web`, presents 2–4 candidate options, aligns via `/grill-me`, and updates `sdd-stack-contract.md` or writes `tech-decision-<topic>.md` on demand. |
 | `discovery-align` | Investigates workspace context via `sdd-code-explorer` / `research`, proposes 2–3 initial solution approaches with trade-offs in chat, aligns open decisions via `/grill-me`, and hands off to `sdd-spec-create` or writes `discovery-<topic>.md` on demand. |
+| `agentic-quality-assessment` | Audits single or umbrella microservice repositories (post-implementation diff + cross-service blast radius, or general audit) via parallel `qa-perf-auditor` subagents, checks configs/infra & budgets, issues a Go-Live verdict, and proposes stack-adapted performance tests when no bottlenecks are found. |
 
 ### 2. SDD Lifecycle Skills (`skills/sdd-*`)
 | Skill | Description |
@@ -58,6 +59,7 @@ The global rule in [`rules/AGENTS.md`](./rules/AGENTS.md) automatically adapts t
 - **`sdd-code-explorer`** (`flash`, `sandbox`, read-only): Scans repository files, symbols, and routes to map change or discovery impact.
 - **`sdd-spec-auditor`** (`flash`, `sandbox`, read-only): Audits `proposal.md` and `tasks.md` for Given-When-Then criteria, security, and shift-left test plans.
 - **`sdd-prompt-architect`** (`flash`, `sandbox`): Generates structured English `prompt-*.md` files in the workspace root.
+- **`qa-perf-auditor`** (`flash`, `sandbox`, read-only): Audits a microservice or diff scope across 6 quality/performance dimensions, configs/infra, and SLA budgets for `agentic-quality-assessment`.
 
 ### 6. Lifecycle Hooks (`hooks.json` & `scripts/`)
 - **`sdd-readonly-auto-allow`** (`enabled: true`): Automatically approves safe read-only tool calls and non-destructive inspection commands (`git status/log/diff`, `agy plugin validate`) while guarding sensitive paths (`.env`, `.ssh`, private keys).
