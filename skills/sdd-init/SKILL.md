@@ -86,7 +86,7 @@ Create the following directories:
 Copy the following template files from this skill's `resources/` directory into the workspace. Read each resource file and write its contents to the destination path:
 
 > [!IMPORTANT]
-> Template files are located in the `resources/` directory adjacent to this `SKILL.md` (e.g., `~/.gemini/config/skills/sdd-init/resources/` or `<skill-directory>/resources/`).
+> Template files are located in the `resources/` directory adjacent to this `SKILL.md` (`<skill-directory>/resources/`).
 > Always resolve the template path relative to this `SKILL.md` file (or click the links below). Do NOT attempt to read `resources/` relative to the target workspace root.
 
 | Source (link relative to this SKILL.md) | Destination (relative to workspace root) |

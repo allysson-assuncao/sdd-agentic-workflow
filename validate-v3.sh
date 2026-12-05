@@ -33,7 +33,7 @@ check "README.md — exists at repository root" "[ -f \"$ROOT/README.md\" ]"
 # --- [1] YAML Frontmatter: All SKILL.md files ---
 echo ""
 echo "[1] YAML Frontmatter Checks"
-for skill in sdd-spec-validate sdd-spec-status sdd-skill-create sdd-rule-create sdd-agent-create sdd-hook-create sdd-mcp-create sdd-prompt-craft sdd-bug-triage tech-research discovery-align agentic-quality-assessment; do
+for skill in sdd-init sdd-spec-create sdd-spec-archive sdd-spec-validate sdd-spec-status sdd-skill-create sdd-rule-create sdd-agent-create sdd-hook-create sdd-mcp-create sdd-prompt-craft sdd-bug-triage tech-research discovery-align agentic-quality-assessment; do
   FILE="$ROOT/skills/$skill/SKILL.md"
   check "skills/$skill/SKILL.md — exists" "[ -f \"$FILE\" ]"
   check "skills/$skill/SKILL.md — has 'name:' frontmatter" "grep -q '^name:' \"$FILE\""
@@ -141,7 +141,7 @@ check "sdd-mcp-create/resources/mcp-server-template.json" "[ -f \"$ROOT/skills/s
 check "sdd-prompt-craft/resources/prompt-guide.md" "[ -f \"$ROOT/skills/sdd-prompt-craft/resources/prompt-guide.md\" ]"
 check "tech-research/resources/tech-decision-template.md" "[ -f \"$ROOT/skills/tech-research/resources/tech-decision-template.md\" ]"
 check "discovery-align/resources/discovery-report-template.md" "[ -f \"$ROOT/skills/discovery-align/resources/discovery-report-template.md\" ]"
-check "agentic-quality-assessment/resources/qa-assessment-report-template.md" "[ -f \"$ROOT/skills/agentic-quality-assessment/resources/qa-assessment-report-template.md\" ]"
+check "agentic-quality-assessment/resources/quality-assessment-report-template.md" "[ -f \"$ROOT/skills/agentic-quality-assessment/resources/quality-assessment-report-template.md\" ]"
 check "agentic-quality-assessment/resources/perf-test-plan-guide.md" "[ -f \"$ROOT/skills/agentic-quality-assessment/resources/perf-test-plan-guide.md\" ]"
 
 # --- [10] Canonical Living Specs Invariants ---

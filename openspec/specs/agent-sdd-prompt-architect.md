@@ -14,7 +14,7 @@
 
 ## 1. Specification Overview
 
-Defines the configuration, frontmatter metadata, tooling constraints, and execution boundaries for the `sdd-prompt-architect` subagent in `sdd-scaffold-plugin`.
+Defines the configuration, frontmatter metadata, tooling constraints, and execution boundaries for the `sdd-prompt-architect` subagent in `agentic-dev-workflow`.
 
 ## 2. Frontmatter Contract
 

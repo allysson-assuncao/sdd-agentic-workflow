@@ -66,7 +66,7 @@ openspec/changes/<change-id>/specs/
 
 **Files:**
 
-`openspec/changes/<change-id>/proposal.md` — Populate using [proposal-template.md](./resources/proposal-template.md) as the base (located in `resources/` adjacent to this `SKILL.md`, e.g., `~/.gemini/config/skills/sdd-spec-create/resources/proposal-template.md`). Replace the placeholder `[Change Title]` with a human-readable version of the change ID (e.g., `add-user-auth` → "Add User Auth"). Set `Change ID` to `<change-id>` and `Created` to today's date (ISO 8601: YYYY-MM-DD). Do NOT attempt to read `resources/` relative to the target workspace root.
+`openspec/changes/<change-id>/proposal.md` — Populate using [proposal-template.md](./resources/proposal-template.md) as the base (located in `resources/` adjacent to this `SKILL.md`, i.e., `<skill-directory>/resources/proposal-template.md`). Replace the placeholder `[Change Title]` with a human-readable version of the change ID (e.g., `add-user-auth` → "Add User Auth"). Set `Change ID` to `<change-id>` and `Created` to today's date (ISO 8601: YYYY-MM-DD). Do NOT attempt to read `resources/` relative to the target workspace root.
 
 `openspec/changes/<change-id>/tasks.md` — Create with this exact content (substituting `<change-id>` and `<change-title>`):
 
