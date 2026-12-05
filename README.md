@@ -85,6 +85,28 @@ agy plugin install .
 ```
 
 > **Upgrading from `sdd-scaffold-plugin` (v3.x):**
-> Because the plugin identifier in `plugin.json` changed from `sdd-scaffold-plugin` to `agentic-dev-workflow`, remove the legacy `~/.gemini/config/plugins/sdd-scaffold-plugin` directory after installing `agentic-dev-workflow` so rules and skills are not loaded twice.
+> Because the plugin identifier in `plugin.json` changed from `sdd-scaffold-plugin` to `agentic-dev-workflow`, remove the legacy `~/.gemini/config/plugins/sdd-scaffold-plugin` directory (and any loose symlinks under `~/.gemini/config/skills/`) after installing `agentic-dev-workflow` so rules and skills are not loaded twice.
+
+### Per-Workspace Opt-In (Disabled Globally)
+
+To keep `agentic-dev-workflow` inactive globally and enable it selectively per project:
+
+1. Ensure the plugin is **not** inside `~/.gemini/config/plugins/` (the global auto-discovery directory) and no loose skill symlinks exist in `~/.gemini/config/skills/`.
+2. Maintain your development clone in `~/Documents/Projects/agentic-dev-workflow` and a synchronized local store copy in `~/.gemini/plugin-store/agentic-dev-workflow`.
+3. In any workspace where you want to activate `agentic-dev-workflow`, sync the bundle into `<workspace>/.agents/plugins/agentic-dev-workflow/` (note: Antigravity enforces workspace containment and ignores external paths or symlinks escaping the workspace root in `.agents/plugins/` and `.agents/plugins.json`):
+
+```bash
+mkdir -p <workspace>/.agents/plugins/agentic-dev-workflow
+rsync -a --delete --exclude='.git' ~/.gemini/plugin-store/agentic-dev-workflow/ <workspace>/.agents/plugins/agentic-dev-workflow/
+```
+
+> **Tip (Local-Only Opt-In in Team Repositories):** Add `.agents/plugins/agentic-dev-workflow/` to `<workspace>/.git/info/exclude` if you want the plugin active only on your machine without committing it (or use a workspace-relative directory referenced by `.agents/plugins.json` if sharing with the team).
+>
+> **Keeping Local Copies Synchronized:** After editing and committing in `~/Documents/Projects/agentic-dev-workflow`, sync `~/.gemini/plugin-store/agentic-dev-workflow` via:
+> ```bash
+> git -C ~/.gemini/plugin-store/agentic-dev-workflow pull --ff-only
+> # or, before pushing to origin:
+> rsync -a --delete --exclude='.git' ~/Documents/Projects/agentic-dev-workflow/ ~/.gemini/plugin-store/agentic-dev-workflow/
+> ```
 
 ---
