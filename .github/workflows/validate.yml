@@ -1,0 +1,134 @@
+name: Validate SDD Plugin Hygiene
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate manifest, LLM structure, resource links, and zero global collisions
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+
+          root = pathlib.Path(".")
+          errors = []
+
+          # 1. Validate plugin.json
+          manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
+          allowed_keys = {
+              "name", "displayName", "version", "description", "logo",
+              "suggestedPrompts", "author", "homepage", "repository", "disabled",
+          }
+          unknown = set(manifest) - allowed_keys
+          if unknown:
+              errors.append(f"plugin.json contains unsupported keys: {sorted(unknown)}")
+          logo = manifest.get("logo")
+          if logo and not (root / logo).is_file():
+              errors.append(f"plugin.json logo path does not exist: {logo}")
+          prompts = manifest.get("suggestedPrompts", [])
+          if len(prompts) > 3:
+              errors.append(f"plugin.json suggestedPrompts exceeds 3 items ({len(prompts)})")
+
+          # 2. Validate rules/AGENTS.md
+          rules_path = root / "rules/AGENTS.md"
+          rules_lines = rules_path.read_text(encoding="utf-8").splitlines()
+          if len(rules_lines) > 20:
+              errors.append(f"rules/AGENTS.md exceeds 20 lines ({len(rules_lines)})")
+
+          canonical_order = [
+              "Scope", "Definitions", "Workflow", "Rules", "Output", "Examples", "Resources"
+          ]
+          reserved_global = {
+              "bug-triage", "clean-code", "discovery-align", "git-workflow",
+              "linguistic-economy", "llm-authoring", "minimal-ui",
+              "quality-audit", "session-handoff",
+          }
+
+          def strip_inline_code(line: str) -> str:
+              return re.sub(r"`[^`]*`", "", line)
+
+          def check_llm_structure(path: pathlib.Path, lines: list[str]) -> list[str]:
+              in_fence = False
+              headings = []
+              for idx, line in enumerate(lines, 1):
+                  if line.strip().startswith("```"):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  if re.match(r"^#{3,}\s", line):
+                      errors.append(f"{path}:{idx}: heading deeper than ##")
+                  m = re.match(r"^##\s+(.+)$", line)
+                  if m:
+                      headings.append(m.group(1).strip())
+                  cleaned = strip_inline_code(line)
+                  if "**" in cleaned:
+                      errors.append(f"{path}:{idx}: bold syntax outside backticks")
+                  if re.search(r"(?<!\*)\*(?!\s|\*)[^*\n]+(?<!\s|\*)\*(?!\*)", cleaned):
+                      errors.append(f"{path}:{idx}: italic syntax outside backticks")
+                  if re.match(r"^\s*\|.*\|\s*$", cleaned):
+                      errors.append(f"{path}:{idx}: pipe table outside code fence")
+                  if re.search(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", cleaned):
+                      errors.append(f"{path}:{idx}: emoji detected")
+              return headings
+
+          check_llm_structure(rules_path, rules_lines)
+
+          # 3. Validate all skills/*/SKILL.md
+          skill_dirs = sorted(p for p in (root / "skills").iterdir() if p.is_dir())
+          if not skill_dirs:
+              errors.append("skills/ contains no skill directories")
+
+          for sdir in skill_dirs:
+              sfile = sdir / "SKILL.md"
+              if not sfile.is_file():
+                  errors.append(f"{sdir}: missing SKILL.md")
+                  continue
+              text = sfile.read_text(encoding="utf-8")
+              lines = text.splitlines()
+              m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+              if not m:
+                  errors.append(f"{sfile}: missing YAML frontmatter")
+                  continue
+              fm, body = m.group(1), m.group(2)
+              name_m = re.search(r"^name:\s*(.+)$", fm, re.M)
+              desc_m = re.search(r"^description:\s*(.+)$", fm, re.M)
+              if not name_m or name_m.group(1).strip() != sdir.name:
+                  errors.append(f"{sfile}: frontmatter name does not match directory")
+              if not desc_m or not desc_m.group(1).strip():
+                  errors.append(f"{sfile}: missing description in frontmatter")
+              if sdir.name in reserved_global:
+                  errors.append(f"{sfile}: skill name collides with minimal-agentic-workflow")
+              headings = check_llm_structure(sfile, body.splitlines())
+              if "Workflow" not in headings:
+                  errors.append(f"{sfile}: missing required ## Workflow section")
+              for h in headings:
+                  if h not in canonical_order:
+                      errors.append(f"{sfile}: non-canonical heading ## {h}")
+              positions = [canonical_order.index(h) for h in headings if h in canonical_order]
+              if positions != sorted(positions):
+                  errors.append(f"{sfile}: headings out of canonical order: {headings}")
+              if len(lines) >= 100:
+                  errors.append(f"{sfile}: exceeds 100-line ceiling ({len(lines)})")
+              for rel in re.findall(r"\]\((\./[^)]+)\)", body):
+                  if not (sdir / rel).exists():
+                      errors.append(f"{sfile}: broken relative link {rel}")
+
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}")
+              sys.exit(1)
+
+          print(f"OK: validated plugin.json, rules/AGENTS.md ({len(rules_lines)} lines), and {len(skill_dirs)} SDD skills.")
+          PY
