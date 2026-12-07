@@ -1,6 +1,16 @@
 {
-  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-  "name": "agentic-dev-workflow",
-  "version": "4.0.0",
-  "description": "Adaptive agentic software development and SDD workflow plugin for Antigravity 2.0. Supports both strict Spec-Driven Development (openspec/ create, validate, status, archive, bug-triage) and lightweight/legacy non-SDD projects with explicit opt-out. Includes interactive discovery, tech research, microservice QA & performance assessment (agentic-quality-assessment with qa-perf-auditor), modular .agents/ artifact creators (skills, rules, subagents, hooks, MCP servers), and sdd-prompt-craft with sdd-prompt-architect."
+  "name": "sdd-agentic-workflow",
+  "displayName": "SDD Agentic Workflow",
+  "version": "5.0.0",
+  "description": "Lean workspace-scoped Spec-Driven Development (SDD) plugin for Antigravity. Manages the openspec/ lifecycle (init, create, validate, status, archive) without rigid locks or subagent bloat.",
+  "author": {
+    "name": "Allysson",
+    "url": "https://github.com/allysson-assuncao"
+  },
+  "repository": "https://github.com/allysson-assuncao/sdd-agentic-workflow",
+  "suggestedPrompts": [
+    "Initialize openspec/ SDD scaffold and stack contract in this workspace",
+    "Create a new openspec change proposal for a structural feature",
+    "Show the status of active openspec/changes/ and next actions"
+  ]
 }
