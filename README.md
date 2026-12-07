@@ -44,25 +44,26 @@
 
 Antigravity enforces **workspace containment**: `.agents/plugins/` ignores external paths and symlinks pointing outside the repository root. Install `sdd-agentic-workflow` inside each opting-in repository.
 
-### Recommended for Teams (`git subtree`)
+### Recommended for Teams (Portable Core Git)
 
-Add the plugin to a repository (anyone cloning the repository gets it immediately without `--recursive`):
+Add the plugin to a repository using core Git (`fetch` + `read-tree`, which works across every OS/Git installation without requiring the optional `git-subtree` contrib package; anyone cloning the repository gets it immediately without `--recursive`):
 
 ```bash
-git subtree add \
-  --prefix=.agents/plugins/sdd-agentic-workflow \
-  https://github.com/allysson-assuncao/sdd-agentic-workflow.git \
-  main --squash
+git fetch --depth=1 https://github.com/allysson-assuncao/sdd-agentic-workflow.git main
+git read-tree --prefix=.agents/plugins/sdd-agentic-workflow/ -u FETCH_HEAD
+git commit -m "chore(agents): add sdd-agentic-workflow workspace plugin"
 ```
 
 Pull future updates:
 
 ```bash
-git subtree pull \
-  --prefix=.agents/plugins/sdd-agentic-workflow \
-  https://github.com/allysson-assuncao/sdd-agentic-workflow.git \
-  main --squash
+git rm -rf .agents/plugins/sdd-agentic-workflow
+git fetch --depth=1 https://github.com/allysson-assuncao/sdd-agentic-workflow.git main
+git read-tree --prefix=.agents/plugins/sdd-agentic-workflow/ -u FETCH_HEAD
+git commit -m "chore(agents): update sdd-agentic-workflow workspace plugin"
 ```
+
+*(If your machine has `git-subtree` installed, `git subtree add/pull --prefix=.agents/plugins/sdd-agentic-workflow https://github.com/allysson-assuncao/sdd-agentic-workflow.git main --squash` achieves the same result.)*
 
 ### Local-Only Opt-In (Uncommitted)
 
@@ -97,8 +98,10 @@ Existing `openspec/` directories (`specs/`, `changes/`, `archive/`, `sdd-stack-c
 
 ## Validation
 
-Validate the plugin manifest and structure strictly using the Antigravity CLI:
+Validate the plugin locally against Antigravity's native loader:
 
 ```bash
 agy plugin validate . --strict --json
 ```
+
+Pull requests and pushes to `main` or `dev` also run automated structural, frontmatter, resource-link, and global-collision checks via [`.github/workflows/validate.yml`](./.github/workflows/validate.yml).
