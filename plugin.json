@@ -3,6 +3,7 @@
   "displayName": "SDD Agentic Workflow",
   "version": "5.0.0",
   "description": "Lean workspace-scoped Spec-Driven Development (SDD) plugin for Antigravity. Manages the openspec/ lifecycle (init, create, validate, status, archive) without rigid locks or subagent bloat.",
+  "logo": "assets/logo.svg",
   "author": {
     "name": "Allysson",
     "url": "https://github.com/allysson-assuncao"
