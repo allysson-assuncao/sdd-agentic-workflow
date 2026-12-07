@@ -1,42 +1,32 @@
 ---
 id: "<spec-id>"
-title: "<Readable Title of This Living Specification>"
+title: "<Spec Title>"
 version: "1.0.0"
-status: "draft"
-owners:
-  - "<!-- @handle or team name -->"
-scope:
-  paths:
-    - "<!-- e.g. src/module/** -->"
-resources: []
+status: "active"
+paths:
+  - "<src/module/**>"
 ---
 
-# <Spec Title> — Living Specification
+# <Spec Title>
 
-> This is the authoritative source of truth for this module's current functional state.
-> Update this file only after merging a completed change from `openspec/changes/`.
+> Canonical living specification. Update only by consolidating a change from `openspec/changes/`.
 
----
+## Domain & Purpose
+Concise description of the module domain and responsibility.
 
-## Context & Objectives
+## Invariants & Contracts
+- Key data models, API contracts, or system invariants that must hold.
 
-<!-- One paragraph describing the domain, the problem this module solves, and its long-term goals. -->
+## Functional Behavior
+- **[RF-01]** Core expected behavior.
 
-## Functional Requirements
-
-- **[RF-01]** <!-- Description of functional requirement 1. -->
-- **[RF-02]** <!-- Description of functional requirement 2. -->
-
-## Non-Functional Requirements
-
-- **[RNF-01]** <!-- e.g. Response time < 200ms at p99 load. -->
+## Non-Functional Constraints
+- **[RNF-01]** Security, reliability, or performance constraint.
 
 ## Out of Scope
-
-<!-- List items that are explicitly NOT governed by this spec. -->
+- Responsibilities explicitly excluded from this module.
 
 ## Revision History
-
-| Version | Date | Author | Summary |
-|---------|------|--------|---------|
-| 1.0.0 | <!-- YYYY-MM-DD --> | <!-- @handle --> | Initial draft |
+| Version | Date | Change ID | Summary |
+| :--- | :--- | :--- | :--- |
+| 1.0.0 | YYYY-MM-DD | `<change-id>` | Initial canonical specification |

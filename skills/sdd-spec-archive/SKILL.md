@@ -1,114 +1,34 @@
 ---
 name: sdd-spec-archive
-description: >-
-  Use this skill to validate, consolidate, and archive a completed SDD change. Reads
-  tasks.md to verify all tasks are done, consolidates specifications into openspec/specs/,
-  then moves the change to openspec/archive/. Activate when the user asks to 'archive a spec',
-  'close a change', 'merge and archive <change-id>', or 'mark this change as done'.
+description: Close a completed openspec/changes/<change-id>/ by checking tasks, merging spec deltas into openspec/specs/, and archiving to openspec/archive/ (or deleting when relying on Git history).
 ---
 
-# sdd-spec-archive — Validate, Consolidate & Archive a Change
+# sdd-spec-archive
 
-## Purpose
-Close out a completed change by verifying its task checklist, consolidating its specifications into canonical living specs, and archiving the change folder with a timestamp.
+## Scope
+Verify task completion, consolidate change specifications into canonical living specs under `openspec/specs/`, and close `openspec/changes/<change-id>/`.
 
-## Prerequisites
-- `openspec/changes/<change-id>/` must exist.
-- `openspec/specs/` must exist.
-- `openspec/archive/` must exist.
+## Workflow
+1. Identify `<change-id>` and verify `openspec/changes/<change-id>/` and `openspec/specs/` exist. Stop if missing.
+2. Read `openspec/changes/<change-id>/tasks.md` and inspect unchecked tasks (`- [ ]`):
+   - If unchecked tasks remain, list them and ask the user whether to finish them first or apply an explicit override (recording deferred or split items in the closure summary).
+   - Proceed only when all tasks are `[x]` or the user explicitly confirms an override.
+3. Consolidate every file under `openspec/changes/<change-id>/specs/` (skip if empty):
+   - For a new domain file (not ending in `-delta.md`): check conformance with `../sdd-init/resources/spec-template.md`, ask confirmation if `openspec/specs/<filename>` already exists, and write `openspec/specs/<filename>`.
+   - For a delta file (`*-delta.md`): locate target `openspec/specs/<target>.md`, semantically merge updates in present tense, remove change-scoped phrasing, bump `version`, and append a revision entry with `<change-id>`. If the target does not exist, convert the delta into a canonical spec without `-delta`.
+4. Scan `openspec/specs/` and verify zero files end in `-delta.md`. If any exist, remove them and alert the user before closing.
+5. Close `openspec/changes/<change-id>/`:
+   - Default (archive mode): ensure `openspec/archive/` exists and move `openspec/changes/<change-id>/` to `openspec/archive/<YYYYMMDDTHHMMSSZ>-<change-id>/`.
+   - Optional (Git-first delete mode): only when explicitly requested by the user, delete `openspec/changes/<change-id>/` after spec consolidation, relying on Git history for change records.
 
-If any of these are missing, STOP and instruct the user to run `sdd-init` first.
+## Rules
+- Never copy or write `*-delta.md` files into `openspec/specs/`.
+- Never bypass unchecked tasks without explicit user confirmation.
+- Never delete `openspec/changes/<change-id>/` instead of archiving unless the user explicitly chooses Git-first deletion.
+- Do not modify files in `openspec/specs/` unrelated to this change.
 
-## Step 1 — Identify the Change
+## Output
+Report consolidated files in `openspec/specs/`, any deferred tasks accepted via override, and the final closure outcome (archive path or Git-first deletion).
 
-Ask the user for the `<change-id>` to archive if not provided in the prompt.
-
-Verify that the directory `openspec/changes/<change-id>/` exists. If not, STOP: "No active change found with ID `<change-id>`. Check `openspec/changes/` for available changes."
-
-## Step 2 — Task Completeness Gate (HARD BLOCK)
-
-> [!IMPORTANT]
-> This is an unconditional hard gate. It CANNOT be bypassed under any circumstance,
-> even if the user asks you to skip it.
-
-Read `openspec/changes/<change-id>/tasks.md`.
-
-Parse every line that matches the pattern `- [ ]` (unchecked task) or `- [x]` (checked task).
-
-**If ANY unchecked tasks (`- [ ]`) are found:**
-- STOP immediately.
-- List all unchecked tasks in your response.
-- Output: "❌ Archive blocked. The following tasks are not yet complete: [list]. Complete all tasks before archiving."
-- Do NOT proceed to Step 3.
-
-**Only if ALL tasks are `[x]`:** proceed to Step 3.
-
-## Step 3 — Consolidate Living Specifications
-
-Read all files inside `openspec/changes/<change-id>/specs/`.
-
-If `openspec/changes/<change-id>/specs/` is empty or has no spec files, proceed directly to Step 4.
-
-For each file in `openspec/changes/<change-id>/specs/`:
-
-### Case A: New Subsystem Specification (file does NOT end with `-delta.md`)
-1. Destination path: `openspec/specs/<filename>` (must NOT contain `-delta`).
-2. Verify that the file conforms to the canonical living spec standard (`spec-template.md`).
-3. If `openspec/specs/<filename>` already exists:
-   - Warn the user: "Canonical specification `openspec/specs/<filename>` already exists. Confirm overwrite/replacement? (yes/no)". Only proceed after explicit user confirmation.
-4. Write the file to `openspec/specs/<filename>`.
-
-### Case B: Delta Specification (file ends with `-delta.md`)
-Delta specifications describe incremental modifications to existing canonical specifications. Under NO circumstance may a file ending in `-delta.md` be written or copied directly into `openspec/specs/`.
-
-1. Identify the target canonical specification:
-   - Check the frontmatter or header of the delta spec for target identifier (e.g., `Target Canonical Spec: <target-spec>.md`). If not specified, map from `<name>-delta.md` to `openspec/specs/<name>.md`.
-2. Check if the target canonical specification `openspec/specs/<target-spec>.md` exists:
-   - If it does NOT exist: convert the delta spec into a new canonical living spec conforming to `spec-template.md` and write it as `openspec/specs/<target-spec>.md` (without `-delta`).
-   - If it exists:
-     a. Read both `openspec/specs/<target-spec>.md` and the delta file `openspec/changes/<change-id>/specs/<filename>-delta.md`.
-     b. Semantically merge the changes:
-        - Integrate updated requirements (RF/RNF), domain entities, contracts, or sections.
-        - Strip change-scoped phrasing (e.g., "In this phase we added..."). The canonical document must read as the living present-tense source of truth.
-        - Increment the version in the frontmatter (`version: X.Y.Z`).
-        - Append a revision entry to Revision History noting change ID `<change-id>`.
-     c. Write the updated, consolidated content to `openspec/specs/<target-spec>.md`.
-
-### Safety Verification Guard (MANDATORY)
-Before proceeding to Step 4, scan `openspec/specs/`:
-- Confirm that NO file ending in `-delta.md` exists in `openspec/specs/`.
-- If any `*-delta.md` file is found in `openspec/specs/`, STOP immediately, remove it, and alert the user.
-
-## Step 4 — Archive the Change Directory
-
-Determine the archive timestamp using the current UTC date and time in format `YYYYMMDDTHHMMSSZ` (e.g., `20260923T164512Z`).
-
-Construct the archive path: `openspec/archive/<timestamp>-<change-id>/`
-
-Move the entire directory `openspec/changes/<change-id>/` to `openspec/archive/<timestamp>-<change-id>/`.
-
-This includes `proposal.md`, `tasks.md`, and the `specs/` subdirectory (preserving the original delta files for immutable historical auditing).
-
-## Step 5 — Confirm
-
-Output a confirmation summary:
-
-```
-✅ Change `<change-id>` archived successfully.
-
-Consolidated living specs (N files):
-  openspec/specs/<file1>
-  openspec/specs/<file2>
-  ...
-
-Archived to:
-  openspec/archive/<timestamp>-<change-id>/
-
-The change is now closed. Its proposal and tasks are preserved in the archive.
-```
-
-## Notes
-- The archive is permanent within the `openspec/` namespace. The user can always find historical changes in `openspec/archive/`.
-- Do NOT delete the archive directory after creation.
-- Canonical specs in `openspec/specs/` must never contain `-delta.md` files.
-- Do NOT modify `openspec/specs/` files that were NOT part of this change's specs.
+## Resources
+- `../sdd-init/resources/spec-template.md` — Canonical living spec template for new domains and delta conversions.

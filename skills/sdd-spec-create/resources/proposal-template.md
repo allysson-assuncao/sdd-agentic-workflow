@@ -1,113 +1,31 @@
-# Proposal: [Change Title]
+# Proposal: <Change Title>
 
-> **Change ID:** `<change-id>`
-> **Status:** draft
-> **Author:** <!-- @handle or full name -->
-> **Created:** YYYY-MM-DD
-> **Last Updated:** YYYY-MM-DD
+> **Change ID:** `<change-id>` | **Status:** draft | **Created:** YYYY-MM-DD
 
----
-
-## Summary
-
-<!-- One paragraph. What does this change do? Why is it needed?
-     Be specific enough that a reviewer who doesn't know the context can understand. -->
-
-## Motivation
-
-<!-- What problem does this solve?
-     - Reference user pain points, bug reports, or product requirements.
-     - Include links to issues, tickets, Slack threads, or ADRs if applicable. -->
+## Context
+Problem statement, goal, and motivation in one concise paragraph.
 
 ## Scope
+- **In:** Deliverables explicitly included in this change.
+- **Out:** Related items explicitly excluded to prevent scope creep.
 
-### In Scope
-- <!-- List every deliverable explicitly included in this change. -->
+## Invariants & Contracts
+- API, schema, domain, or compatibility invariants that must hold.
 
-### Out of Scope
-- <!-- List items that might seem related but are NOT part of this change. -->
-  <!-- Being explicit here prevents scope creep during implementation. -->
-
-## Proposed Solution
-
-### Approach
-<!-- Describe the technical approach in 2-4 paragraphs.
-     Cover: what will be created/modified/deleted, why this approach was chosen,
-     and any significant trade-offs. -->
-
-### Impacted Files
-<!-- Populated by sdd-code-explorer subagent. -->
-| File | Change Type | Notes |
-|------|-------------|-------|
-| `path/to/file` | Modify | <!-- brief note --> |
-| `path/to/new-file` | Create | <!-- brief note --> |
-
-### Data Model Changes (if applicable)
-<!-- Describe any changes to database schemas, API contracts, or shared types. -->
+| File | Action | Notes |
+| :--- | :--- | :--- |
+| `path/to/file` | Modify / Create / Delete | Brief impact note |
 
 ## Acceptance Criteria
+- [ ] Verifiable criterion 1 (objective outcome or Given-When-Then)
+- [ ] Verifiable criterion 2
 
-<!-- Each criterion MUST follow Given-When-Then format and be independently verifiable. -->
-- [ ] **Given** <!-- context --> **When** <!-- action --> **Then** <!-- expected result -->
-- [ ] <!-- Criterion 2 -->
-- [ ] <!-- Criterion 3 -->
+## Security & Test Plan
+- **Security:** Input validation, secret isolation (env vars only), and auth/access-control impact (or `N/A`).
+- **Happy Path:** Core scenarios and test type (unit/integration/e2e).
+- **Edge Cases:** Boundary, invalid input, and failure scenarios.
+- **Verification Command:** `<test command>`
 
-## Defensive Security & Validation Considerations
-
-<!-- MANDATORY SECTION — must be filled before proposal can be approved. -->
-
-### Input Validation
-- <!-- Describe what input data this change handles and how it will be validated.
-     Example: "All incoming DTOs validated with @IsNotEmpty, @IsEmail Jakarta annotations." -->
-
-### Secret Isolation
-- <!-- Confirm no credentials, tokens, or keys are hardcoded.
-     Example: "Database URL injected via DATABASE_URL env variable only." -->
-
-### Authorization & Authentication Impact
-- <!-- Describe if this change affects access control.
-     Example: "New endpoint requires JWT with role=ADMIN. Enforced by AuthGuard." -->
-     If not applicable, state explicitly: "N/A — this change does not expose endpoints or modify auth logic."
-
-### Other Security Risks
-- <!-- List any additional risks: SQL injection vectors, SSRF, path traversal, etc. -->
-
-## Testing Strategy & Shift-Left Plan
-
-<!-- MANDATORY SECTION — must be filled before proposal can be approved. -->
-
-### Happy Path Tests
-| Test ID | Scenario | Test Type | Expected Result |
-|---------|----------|-----------|-----------------|
-| TP-01 | <!-- Normal usage description --> | Unit / Integration / E2E | <!-- Expected outcome --> |
-
-### Edge Case & Failure Mode Tests
-| Test ID | Scenario | Test Type | Expected Result |
-|---------|----------|-----------|-----------------|
-| TE-01 | <!-- Boundary value, null input, timeout, etc. --> | Unit / Integration | <!-- Expected outcome --> |
-| TE-02 | <!-- Unauthorized access attempt --> | Integration | <!-- Expected outcome --> |
-
-### Test Commands
-- **Run tests:** `<!-- e.g. npm test, pytest, ./gradlew test -->`
-- **Coverage check:** `<!-- e.g. npm run test:coverage -->`
-
-## Risks and Mitigations
-
-| Risk | Likelihood | Impact | Mitigation |
-|------|-----------|--------|------------|
-| <!-- Describe risk --> | Low / Med / High | Low / Med / High | <!-- How to mitigate --> |
-
-## Specification Changes & Delta Stubs
-
-<!-- Map code changes to affected architectural specifications.
-     - For existing canonical specs: specs/<target>-delta.md
-     - For new domain modules: specs/<new-module>.md (canonical template) -->
-
-### `specs/<spec-name>-delta.md` (or `specs/<new-module>.md`)
-- **Target Canonical Spec:** `openspec/specs/<target>.md` (or `New Specification`)
-- **Summary of Updates:** <!-- Summary of functional/architectural changes to be consolidated upon archive -->
-
-## References
-
-- <!-- Link to related spec, ADR, or documentation -->
-- <!-- Link to issue tracker ticket -->
+## Risks & Spec Deltas
+- **Risks & Mitigations:** Main technical or rollout risk and mitigation.
+- **Spec Updates:** `specs/<target>-delta.md` (existing spec) or `specs/<new-domain>.md` (new domain), or `None`.

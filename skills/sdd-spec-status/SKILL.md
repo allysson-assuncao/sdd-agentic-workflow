@@ -1,85 +1,30 @@
 ---
 name: sdd-spec-status
-description: >-
-  Use this skill to get a real-time dashboard of all active change proposals
-  in openspec/changes/. Scans each change directory, parses task completion
-  from tasks.md, and renders a visual progress table. Recommends immediate
-  next actions for each change. Activate when the user asks 'what changes are
-  active', 'show spec status', 'what is in progress', 'list open changes', or
-  'show openspec dashboard'.
+description: Summarize active change proposals in openspec/changes/, task completion progress, and recommended next actions. Read-only.
 ---
 
-# sdd-spec-status — Active Changes Dashboard
+# sdd-spec-status
 
-## Purpose
-Provide a fast, at-a-glance overview of all change proposals currently in `openspec/changes/`, their task completion progress, and recommended next actions.
+## Scope
+Scan `openspec/changes/` and report live progress and next actions for every active change without modifying files.
 
-## Prerequisites
-- `openspec/changes/` must exist. If it does not, instruct the user to run `sdd-init` first and STOP.
+## Workflow
+1. Verify `openspec/changes/` exists. If missing, instruct the user to run `sdd-init` and stop.
+2. List active subdirectories in `openspec/changes/`. If none exist, report zero active changes and suggest `sdd-spec-create`.
+3. For each `<change-id>`:
+   - Check that `proposal.md` and `tasks.md` exist; flag missing files for repair.
+   - Read title and `Status` from `proposal.md`.
+   - Count completed (`- [x]`) and remaining (`- [ ]`) checkboxes in `tasks.md` and compute completion percentage.
+4. Determine the next action per change:
+   - Missing `proposal.md` or `tasks.md`: repair missing files.
+   - Status `draft` at 0%: finish `proposal.md`.
+   - Status `under-review` at 0%: run `sdd-spec-validate`.
+   - Status `approved` at 0% or progress between 1% and 99%: implement remaining tasks.
+   - Progress 100%: run `sdd-spec-archive`.
 
-## Step 1 — Scan Change Directories
+## Rules
+- Operate strictly read-only; never modify files.
+- Exclude historical entries under `openspec/archive/`.
 
-List all subdirectories inside `openspec/changes/` (excluding `_example` unless it is the only one).
-
-For each subdirectory `<change-id>`:
-1. Check if `proposal.md` exists. If not, mark as `⚠️ Missing proposal.md`.
-2. Check if `tasks.md` exists. If not, mark as `⚠️ Missing tasks.md`.
-3. If both exist, read `tasks.md` and count:
-   - Total tasks: all lines matching `- [x]` or `- [ ]`
-   - Completed tasks: all lines matching `- [x]`
-   - Compute: `progress = (completed / total) * 100` (round to nearest integer)
-4. Read the first line of `proposal.md` after `# Proposal:` to get the change title.
-5. Read the `> **Status:**` line from `proposal.md` to get the current status.
-
-## Step 2 — Render Dashboard
-
-Output the following dashboard (substituting real values):
-
-```
-📊 SDD Spec Status Dashboard
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Active Changes in openspec/changes/
-───────────────────────────────────────────────────────
-```
-
-Then render a table:
-
-| Change ID | Title | Status | Progress | Next Action |
-|-----------|-------|--------|----------|-------------|
-| `<id>` | <title> | <status> | X/Y (Z%) | <action> |
-
-**Next Action logic:**
-- Progress 0% and status `draft`: `📝 Fill in proposal.md`
-- Progress 0% and status `under-review`: `🔍 Run sdd-spec-validate`
-- Progress 0% and status `approved`: `🚀 Begin implementation`
-- Progress 1-99%: `⚙️ Continue implementation (N tasks remaining)`
-- Progress 100%: `📦 Run sdd-spec-archive to close this change`
-- Missing files: `⚠️ Repair: create missing proposal.md or tasks.md`
-
-After the table, output:
-
-```
-───────────────────────────────────────────────────────
-Total active changes: N
-Archive-ready (100%): M
-
-Available skills:
-  sdd-spec-create    → Open a new change proposal
-  sdd-spec-validate  → Audit a proposal before implementation
-  sdd-spec-archive   → Close and archive a completed change
-```
-
-## Step 3 — Confirm
-
-If no changes are found (or only `_example` exists):
-```
-📭 No active changes found in openspec/changes/.
-
-Run sdd-spec-create to open your first change proposal.
-```
-
-## Notes
-- This skill is read-only. It does NOT modify any files.
-- The `_example` directory is shown only if it is the sole directory present (indicating the project is newly initialized).
-- Archived changes (in `openspec/archive/`) are NOT shown in this dashboard.
+## Output
+Present a concise status summary per active change (change ID, status, completed/total tasks with percentage, and next action), followed by totals for active and archive-ready changes.
