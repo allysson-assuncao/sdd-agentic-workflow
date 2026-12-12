@@ -51,7 +51,7 @@ jobs:
           ]
           reserved_global = {
               "bug-triage", "clean-code", "discovery-align", "git-workflow",
-              "linguistic-economy", "llm-authoring", "minimal-ui",
+              "linguistic-economy", "llm-authoring", "ui-fundamentals",
               "quality-audit", "session-handoff",
           }
 

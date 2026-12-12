@@ -35,7 +35,7 @@
 
 `sdd-agentic-workflow` is designed to coexist with the global **`minimal-agentic-workflow`** plugin with zero name collisions:
 
-- **`minimal-agentic-workflow` (Global — `~/.gemini/config/plugins/`):** general engineering capabilities (`bug-triage`, `clean-code`, `discovery-align`, `git-workflow`, `linguistic-economy`, `llm-authoring`, `minimal-ui`, `quality-audit`, `session-handoff`).
+- **`minimal-agentic-workflow` (Global — `~/.gemini/config/plugins/`):** general engineering capabilities (`bug-triage`, `clean-code`, `discovery-align`, `git-workflow`, `linguistic-economy`, `llm-authoring`, `ui-fundamentals`, `quality-audit`, `session-handoff`).
 - **`sdd-agentic-workflow` (Workspace — `.agents/plugins/sdd-agentic-workflow/`):** `openspec/` lifecycle only, enabled strictly in repositories that need formal specification governance.
 
 ---
